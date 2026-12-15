@@ -217,13 +217,14 @@ try {
         Assert-True ($policy -notmatch '(?i)gpt-5\.6-(?:luna|terra|sol)|gpt-6-astra') 'Policy still contains a fixed legacy model name.'
     }
     Test-Case 'Policy declares the dynamic routing contract version' {
-        # dynamic-routing-v2 identifies discovery, joint model/reasoning selection,
+        # dynamic-routing-v3 identifies configured-model discovery, per-task selection,
         # unknown-information fallback and the shared retry limit. This is a version
         # guard, not semantic verification of prose; review the contract separately.
-        Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])dynamic-routing-v2(?![A-Za-z0-9_-])') 'Missing dynamic-routing-v2 policy contract.'
+        Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])dynamic-routing-v3(?![A-Za-z0-9_-])') 'Missing dynamic-routing-v3 policy contract.'
         Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])tom-model-routing-v1(?![A-Za-z0-9_-])') 'Missing stable installer policy identifier.'
     }
     Test-Case 'Policy names model and reasoning tool parameters' {
+        Assert-True ($policy.Contains('`list_agent_models`')) 'Missing configured-model discovery tool.'
         Assert-True ($policy.Contains('`model`')) 'Missing model tool parameter contract.'
         Assert-True ($policy.Contains('`reasoning_effort`')) 'Missing reasoning_effort tool parameter contract.'
     }
