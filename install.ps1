@@ -9,7 +9,7 @@ $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/commits/mai
 $revision = [string]$commit.sha
 if ($revision -notmatch '^[0-9a-f]{40}$') { throw 'GitHub returned an invalid commit ID.' }
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('model-routing-' + [guid]::NewGuid().ToString('N'))
-$files = @('SKILL.md', 'assets/AGENTS.md', 'agents/openai.yaml', 'scripts/install.ps1', 'scripts/verify.ps1')
+$files = @('SKILL.md', 'assets/AGENTS.md', 'agents/openai.yaml', 'scripts/install.ps1', 'scripts/verify.ps1', 'scripts/install-guard.ps1', 'scripts/model-routing-guard.py')
 try {
     [IO.Directory]::CreateDirectory($stage) | Out-Null
     foreach ($relative in $files) {

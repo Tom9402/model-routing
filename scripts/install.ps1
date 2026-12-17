@@ -14,7 +14,7 @@ if ([string]::IsNullOrWhiteSpace($PackageRoot)) {
 $PackageRoot = [System.IO.Path]::GetFullPath($PackageRoot)
 if (-not (Test-Path -LiteralPath $PackageRoot -PathType Container)) { throw "PackageRoot does not exist: $PackageRoot" }
 $AssetPath = Join-Path $PackageRoot 'assets\AGENTS.md'
-$ManagedFiles = @('SKILL.md', 'assets\AGENTS.md', 'agents\openai.yaml', 'scripts\install.ps1', 'scripts\verify.ps1')
+$ManagedFiles = @('SKILL.md', 'assets\AGENTS.md', 'agents\openai.yaml', 'scripts\install.ps1', 'scripts\verify.ps1', 'scripts\install-guard.ps1', 'scripts\model-routing-guard.py')
 $StartMarker = '<!-- model-routing:start -->'
 $EndMarker = '<!-- model-routing:end -->'
 
