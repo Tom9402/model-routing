@@ -379,18 +379,26 @@ try {
         Assert-True ($policy -notmatch '(?i)gpt-5\.6-(?:terra|sol)|gpt-6-astra') 'Policy still routes to fixed legacy model names.'
     }
     Test-Case 'Policy declares the dynamic routing contract version' {
-        # dynamic-routing-v5 identifies configured-model discovery, delegated execution,
-        # unknown-information fallback, the shared retry limit and explicit denylist enforcement. This is a version
+        # dynamic-routing-v6 identifies the fail-closed delegation cost gate, main-model-first
+        # execution, configured-model discovery, shared retry limit and denylist enforcement. This is a version
         # guard, not semantic verification of prose; review the contract separately.
-        Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])dynamic-routing-v5(?![A-Za-z0-9_-])') 'Missing dynamic-routing-v5 policy contract.'
+        Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])dynamic-routing-v6(?![A-Za-z0-9_-])') 'Missing dynamic-routing-v6 policy contract.'
         Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])tom-model-routing-v1(?![A-Za-z0-9_-])') 'Missing stable installer policy identifier.'
+    }
+    Test-Case 'Policy fails closed on unknown cost and blocks routine upgrades' {
+        Assert-True ($policy.Contains('委派成本闸门')) 'Policy does not define a delegation cost gate.'
+        Assert-True ($policy.Contains('主模型是') -and $policy.Contains('默认执行路径')) 'Policy does not make the main agent the default execution path.'
+        Assert-True ($policy.Contains('价格未知或过期')) 'Policy does not fail closed on unknown pricing.'
+        Assert-True ($policy.Contains('都不得启动') -and $policy.Contains('禁止启动子代理')) 'Policy does not explicitly prohibit unverified delegation.'
+        Assert-True ($policy.Contains('升级后的预计增量成本') -and $policy.Contains('预算依据')) 'Policy does not require incremental cost and budget evidence for upgrades.'
+        Assert-True ($policy -notmatch '默认实际委派|默认交给子模型|即使主模型需要等待也可委派|不得仅因主代理能独立完成就跳过委派') 'Policy still forces delegation or waiting for delegation.'
     }
     Test-Case 'Policy names model and reasoning tool parameters' {
         Assert-True ($policy.Contains('`list_agent_models`')) 'Missing configured-model discovery tool.'
         Assert-True ($policy.Contains('`model`')) 'Missing model tool parameter contract.'
         Assert-True ($policy.Contains('`reasoning_effort`')) 'Missing reasoning_effort tool parameter contract.'
     }
-    $pythonCommand = Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue
+    $pythonCommand = Get-Command python.exe -CommandType Application -All -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($pythonCommand) {
         Test-Case 'Guard blocks Luna before upstream while preserving safe and streaming requests' {
             $guardTest = Join-Path $package 'tests\guard.Tests.py'
