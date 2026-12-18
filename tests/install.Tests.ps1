@@ -379,18 +379,23 @@ try {
         Assert-True ($policy -notmatch '(?i)gpt-5\.6-(?:terra|sol)|gpt-6-astra') 'Policy still routes to fixed legacy model names.'
     }
     Test-Case 'Policy declares the dynamic routing contract version' {
-        # dynamic-routing-v6 identifies the fail-closed delegation cost gate, main-model-first
-        # execution, configured-model discovery, shared retry limit and denylist enforcement. This is a version
-        # guard, not semantic verification of prose; review the contract separately.
-        Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])dynamic-routing-v6(?![A-Za-z0-9_-])') 'Missing dynamic-routing-v6 policy contract.'
+        # dynamic-routing-v7 identifies the lookup-first cost gate, accepted user/host-confirmed
+        # tier relationships, main-model-first execution, configured-model discovery, shared retry
+        # limit and denylist enforcement. This is a version guard, not semantic proof.
+        Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])dynamic-routing-v7(?![A-Za-z0-9_-])') 'Missing dynamic-routing-v7 policy contract.'
         Assert-True ($policy -cmatch '(?<![A-Za-z0-9_-])tom-model-routing-v1(?![A-Za-z0-9_-])') 'Missing stable installer policy identifier.'
     }
-    Test-Case 'Policy fails closed on unknown cost and blocks routine upgrades' {
+    Test-Case 'Policy researches unknown cost, accepts confirmed tiers, and fails closed after lookup' {
         Assert-True ($policy.Contains('委派成本闸门')) 'Policy does not define a delegation cost gate.'
         Assert-True ($policy.Contains('主模型是') -and $policy.Contains('默认执行路径')) 'Policy does not make the main agent the default execution path.'
-        Assert-True ($policy.Contains('价格未知或过期')) 'Policy does not fail closed on unknown pricing.'
-        Assert-True ($policy.Contains('都不得启动') -and $policy.Contains('禁止启动子代理')) 'Policy does not explicitly prohibit unverified delegation.'
-        Assert-True ($policy.Contains('升级后的预计增量成本') -and $policy.Contains('预算依据')) 'Policy does not require incremental cost and budget evidence for upgrades.'
+        Assert-True ($policy.Contains('禁止启动子代理') -and $policy.Contains('不得记录') -and $policy.Contains('照常启动付费升级')) 'Policy does not explicitly prohibit unverified delegation after lookup.'
+        Assert-True ($policy.Contains('先主动联网') -and $policy.Contains('供应商价格页') -and $policy.Contains('宿主计费元数据')) 'Policy does not require active lookup before treating cost as unknown.'
+        Assert-True ($policy.Contains('不因尚未查询就直接禁止委派')) 'Policy still blocks delegation before attempting lookup.'
+        Assert-True ($policy.Contains('Claude、GPT') -and $policy.Contains('DeepSeek') -and $policy.Contains('更强、更贵档位')) 'Policy does not accept the user-confirmed Claude/GPT versus DeepSeek tier relationship.'
+        Assert-True ($policy.Contains('无需为') -and $policy.Contains('逐项 benchmark') -and $policy.Contains('完整价目对比')) 'Policy still requires redundant benchmarking or full price comparison to accept a confirmed tier.'
+        Assert-True ($policy.Contains('精确价差') -and $policy.Contains('绝对成本') -and $policy.Contains('最便宜')) 'Policy does not prevent unsupported exact-cost claims from a confirmed tier.'
+        Assert-True ($policy.Contains('完成主动查询后') -and $policy.Contains('仍无法核实') -and $policy.Contains('才改由主代理直接完成或先')) 'Policy does not keep the cost gate fail-closed after lookup still leaves cost unknown.'
+        Assert-True ($policy.Contains('局部 E2E 测试') -and $policy.Contains('不表示当前任务需要升级')) 'Policy does not keep local E2E work from upgrading merely because a stronger tier exists.'
         Assert-True ($policy -notmatch '默认实际委派|默认交给子模型|即使主模型需要等待也可委派|不得仅因主代理能独立完成就跳过委派') 'Policy still forces delegation or waiting for delegation.'
     }
     Test-Case 'Policy names model and reasoning tool parameters' {
